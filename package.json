@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "description": "an r/place slack bot!",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+"scripts": {
+    "build": "tsc",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/moocow-web/hack-place.git"
