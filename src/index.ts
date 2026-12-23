@@ -66,7 +66,7 @@ app.command('/draw_place', async ({ command, ack, client, respond }) => {
   const g = Number(args.g);
   const b = Number(args.b);
 
-  draw
+  draw(x, y, [r, g, b]);
   await respond(`Pixel drawn with args: ${JSON.stringify(args)}`);
   await client.filesUploadV2({
     channel_id: channel,
@@ -75,6 +75,15 @@ app.command('/draw_place', async ({ command, ack, client, respond }) => {
   });
 });
 
+app.command('/view_place', async ({ command, ack, client, respond }) => {
+  // Acknowledge command request
+  await ack();
+  await client.filesUploadV2({
+    channel_id: channel,
+    file: 'place.png',
+    filename: 'place.png',
+  });
+});
 (async () => {
   await app.start(process.env.PORT || 3000);
   console.log('hack-place is running! pls dont draw.. interesting things');
