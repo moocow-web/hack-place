@@ -9,6 +9,10 @@ const app = new App({
   socketMode: true,
 });
 
+async function draw(x, y, color) {
+
+  
+}
 
 (async () => {
   await app.start(process.env.PORT || 3000);
