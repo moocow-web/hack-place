@@ -20,24 +20,26 @@ async function draw(
 ) {
   // Gets raw buffer data from image. By default, place.png
   const { data: Place, info } = await sharp('place.png')
-    .extract({ left: x, top: y, width: 480, height: 480 })
+    .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
   // Converts X and Y coords to raw index (number in buffer data)
-  const indexR = (x * 3) - 3 + (y * 1920),
-  indexG = (x * 3) - 2 + (y * 1920),
-  indexB = (x * 3) - 1 + (y * 1920);
+  const indexR = (x * 4) - 4 + (y * 1920),
+  indexG = (x * 4) - 3 + (y * 1920),
+  indexB = (x * 4) - 2 + (y * 1920),
+  indexA = (x * 4) - 1 + (y * 1920);
   // Writes raw pixel data to buffer
   Place[indexR] = color[0];
   Place[indexG] = color[1];
   Place[indexB] = color[2];
+  Place[indexA] = 255;
 
   console.log('Drawing pixel at', x, y, 'with color', color);
   await sharp(Place, {
     raw: {
       width: 480,
       height: 480,
-      channels: 3,
+      channels: 4,
     },
   })
   
@@ -45,16 +47,31 @@ async function draw(
 }
 
 
-app.command('/echo', async ({ command, ack, client, respond }) => {
+app.command('/draw_place', async ({ command, ack, client, respond }) => {
   // Acknowledge command request
   await ack();
 
-  await respond(`Pixel drawn with args: ${command.text}`);
+  const args: Record<string, string> = {};
+  const parts = command.text.trim().split(/\s+/);
+
+  for (const part of parts) {
+    const [key, value] = part.split('=');
+    if (key && value) {
+      args[key] = value;
+    }
+  }
+  const x = Number(args.x);
+  const y = Number(args.y);
+  const r = Number(args.r);
+  const g = Number(args.g);
+  const b = Number(args.b);
+
+  draw
+  await respond(`Pixel drawn with args: ${JSON.stringify(args)}`);
   await client.filesUploadV2({
     channel_id: channel,
     file: 'place.png',
     filename: 'place.png',
-    filetype: 'png',
   });
 });
 
