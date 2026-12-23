@@ -11,7 +11,7 @@ const app = new App({
   socketMode: true,
 });
 
-
+const channel = process.env.SLACK_CHANNEL!;
 
 async function draw(
   x: number,
@@ -40,10 +40,23 @@ async function draw(
       channels: 3,
     },
   })
+  
     .toFile('place.png');
 }
 
 
+app.command('/echo', async ({ command, ack, client, respond }) => {
+  // Acknowledge command request
+  await ack();
+
+  await respond(`Pixel drawn with args: ${command.text}`);
+  await client.filesUploadV2({
+    channel_id: channel,
+    file: 'place.png',
+    filename: 'place.png',
+    filetype: 'png',
+  });
+});
 
 (async () => {
   await app.start(process.env.PORT || 3000);
