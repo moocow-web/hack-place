@@ -24,10 +24,10 @@ async function draw(
     .raw()
     .toBuffer({ resolveWithObject: true });
   // Converts X and Y coords to raw index (number in buffer data)
-  const indexR = (x * 4) - 4 + (y * 1920),
-  indexG = (x * 4) - 3 + (y * 1920),
-  indexB = (x * 4) - 2 + (y * 1920),
-  indexA = (x * 4) - 1 + (y * 1920);
+  const indexR = (x * 4) + 1 + (y * 512),
+  indexG = (x * 4) + 2 + (y * 512),
+  indexB = (x * 4) + 3 + (y * 512),
+  indexA = (x * 4) + 4 + (y * 512);
   // Writes raw pixel data to buffer
   Place[indexR] = color[0];
   Place[indexG] = color[1];
@@ -37,8 +37,8 @@ async function draw(
   console.log('Drawing pixel at', x, y, 'with color', color);
   await sharp(Place, {
     raw: {
-      width: 480,
-      height: 480,
+      width: 128,
+      height: 128,
       channels: 4,
     },
   })
